@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neotech Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #080a0f;
+  --s0:       #0c0f16;
+  --s1:       #111520;
+  --s2:       #181d2c;
+  --border:   #1e2535;
+  --border2:  #252d40;
+  --text:     #d8e0f0;
+  --muted:    #5a6480;
+  --dim:      #3a4260;
+
+  --green:    #00e87a;
+  --green2:   #00b85f;
+  --blue:     #3d8eff;
+  --blue2:    #1a5fcf;
+  --amber:    #ffb020;
+  --red:      #ff4d4d;
+  --purple:   #a78bfa;
+
+  --glow-g: 0 0 24px rgba(0,232,122,.18);
+  --glow-b: 0 0 24px rgba(61,142,255,.18);
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRID NOISE BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(61,142,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(61,142,255,.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative; z-index: 10;
+  padding: 28px 40px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 20px;
+  background: linear-gradient(180deg, rgba(8,10,15,.9) 0%, transparent 100%);
+}
+.logo-mark {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue), var(--green));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: #000; flex-shrink: 0;
+  box-shadow: var(--glow-b);
+}
+.header-text h1 { font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.header-text p  { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+.header-badges { margin-left: auto; display: flex; gap: 8px; }
+.hbadge {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border2);
+  color: var(--muted); letter-spacing: .08em; text-transform: uppercase;
+}
+.hbadge.live { border-color: var(--green); color: var(--green); background: rgba(0,232,122,.07); }
+
+/* ── MAIN GRID ── */
+main {
+  position: relative; z-index: 1;
+  padding: 32px 40px 60px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color .3s, box-shadow .3s;
+  display: flex; flex-direction: column;
+}
+.panel.running { border-color: var(--blue);   box-shadow: var(--glow-b); }
+.panel.done    { border-color: var(--green);  box-shadow: var(--glow-g); }
+.panel.error   { border-color: var(--red);    box-shadow: 0 0 24px rgba(255,77,77,.15); }
+
+/* ── PANEL HEADER ── */
+.ph {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.ph-icon {
+  width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.ph-icon.scraper { background: rgba(61,142,255,.12); border: 1px solid rgba(61,142,255,.2); }
+.ph-icon.wc      { background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.2); }
+.ph-title { font-size: 15px; font-weight: 700; color: #fff; }
+.ph-sub   { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+.ph-badge {
+  margin-left: auto; font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px;
+  background: var(--s2); border: 1px solid var(--border2); color: var(--muted);
+  font-family: 'JetBrains Mono', monospace; white-space: nowrap;
+  transition: all .3s;
+}
+.ph-badge.running { background: rgba(61,142,255,.12); border-color: var(--blue);  color: var(--blue); }
+.ph-badge.done    { background: rgba(0,232,122,.12);  border-color: var(--green); color: var(--green); }
+.ph-badge.error   { background: rgba(255,77,77,.12);  border-color: var(--red);   color: var(--red); }
+
+/* ── PANEL BODY ── */
+.pb { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+/* ── PROGRESS ── */
+.prog-wrap { background: var(--s0); border-radius: 6px; height: 6px; overflow: hidden; border: 1px solid var(--border); }
+.prog-bar  { height: 100%; width: 0%; border-radius: 6px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+.prog-bar.blue  { background: linear-gradient(90deg, var(--blue2), var(--blue)); }
+.prog-bar.green { background: linear-gradient(90deg, var(--green2), var(--green)); }
+.prog-bar.red   { background: var(--red); }
+.prog-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); text-align: right; }
+
+/* ── STAT ROW ── */
+.stats { display: grid; gap: 10px; }
+.stats.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.stats.cols2 { grid-template-columns: 1fr 1fr; }
+
+.stat {
+  background: var(--s0); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px;
+}
+.stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px; }
+.stat-val   { font-size: 24px; font-weight: 700; line-height: 1; font-family: 'JetBrains Mono', monospace; }
+.stat-val.blue   { color: var(--blue); }
+.stat-val.green  { color: var(--green); }
+.stat-val.purple { color: var(--purple); }
+.stat-val.amber  { color: var(--amber); }
+.stat-sub { font-size: 10px; color: var(--dim); font-family: 'JetBrains Mono', monospace; margin-top: 3px; }
+
+/* ── CATEGORY PILLS ── */
+.cat-track {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.cat-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  padding: 3px 9px; border-radius: 12px;
+  background: var(--s0); border: 1px solid var(--border); color: var(--muted);
+  transition: all .3s;
+}
+.cat-pill.active { background: rgba(61,142,255,.1); border-color: var(--blue); color: var(--blue); }
+.cat-pill.done   { background: rgba(0,232,122,.08); border-color: rgba(0,232,122,.3); color: var(--green); }
+
+/* ── LOG ── */
+.log-box {
+  background: var(--s0); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; height: 170px; overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.6;
+  display: flex; flex-direction: column; gap: 1px;
+  scrollbar-width: thin; scrollbar-color: var(--border2) transparent;
+  flex: 1;
+}
+.log-box::-webkit-scrollbar { width: 4px; }
+.log-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+.ll { color: var(--muted); }
+.ll.success { color: var(--green); }
+.ll.warn    { color: var(--amber); }
+.ll.error   { color: var(--red); }
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 8px;
+  border: 1px solid var(--border2); background: var(--s2);
+  color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: 'Syne', sans-serif; letter-spacing: .02em;
+  transition: all .15s;
+}
+.btn:hover:not(:disabled) { background: var(--border2); }
+.btn.primary {
+  background: var(--blue); border-color: var(--blue); color: #fff;
+  box-shadow: 0 0 16px rgba(61,142,255,.3);
+}
+.btn.primary:hover:not(:disabled) { background: var(--blue2); }
+.btn.success {
+  background: var(--green); border-color: var(--green); color: #000;
+  box-shadow: 0 0 16px rgba(0,232,122,.3);
+}
+.btn.success:hover:not(:disabled) { background: var(--green2); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn-icon { font-size: 13px; }
+
+/* ── PULSE DOT ── */
+.pdot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--muted); flex-shrink: 0; margin-right: 2px;
+  transition: all .3s;
+}
+.pdot.running { background: var(--blue);  box-shadow: 0 0 8px var(--blue);  animation: pdot-pulse 1.2s infinite; }
+.pdot.done    { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.pdot.error   { background: var(--red); }
+@keyframes pdot-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(.7)} }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* ── FETCH STEPS ── */
+.fetch-steps {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0;
+  align-items: start;
+}
+
+.fetch-step {
+  background: var(--s0);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  transition: border-color .3s, box-shadow .3s;
+}
+.fetch-step.running { border-color: var(--blue);  box-shadow: var(--glow-b); }
+.fetch-step.done    { border-color: var(--green); box-shadow: var(--glow-g); }
+.fetch-step.error   { border-color: var(--red);   box-shadow: 0 0 24px rgba(255,77,77,.12); }
+.fetch-step.waiting { opacity: .5; }
+
+.step-header {
+  display: flex; align-items: center; gap: 10px;
+}
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--s2); border: 1px solid var(--border2);
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+}
+.fetch-step.running .step-num { background: rgba(61,142,255,.15); border-color: var(--blue); color: var(--blue); }
+.fetch-step.done    .step-num { background: rgba(0,232,122,.12);  border-color: var(--green); color: var(--green); }
+.fetch-step.error   .step-num { background: rgba(255,77,77,.1);   border-color: var(--red);   color: var(--red); }
+.step-icon { font-size: 16px; }
+.step-title { font-size: 13px; font-weight: 700; color: #fff; }
+.step-sub   { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+.step-divider {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; padding-top: 28px; gap: 0; width: 48px;
+}
+.step-divider-line {
+  width: 1px; height: 32px; background: var(--border2);
+}
+.step-divider-arrow {
+  font-size: 16px; color: var(--dim); line-height: 1;
+  padding: 4px 0; font-family: 'JetBrains Mono', monospace;
+  transition: color .3s;
+}
+.step-divider-arrow.active { color: var(--blue); }
+.step-divider-arrow.done   { color: var(--green); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; padding: 20px 16px 40px; }
+  header { padding: 20px 16px; }
+  .fetch-steps { grid-template-columns: 1fr; }
+  .step-divider { flex-direction: row; width: 100%; padding: 0; height: 32px; }
+  .step-divider-line { width: 100%; height: 1px; }
+  .step-divider-arrow { padding: 0 8px; }
+}
+
+/* ── MATCHER PANEL ── */
+.panel.wide { grid-column: 1 / -1; }
+
+.match-summary {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+@media (max-width: 900px) {
+  .match-summary { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── SYNC STATUS PILL ── */
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+  padding: 3px 8px; border-radius: 10px; white-space: nowrap;
+  border: 1px solid transparent; transition: all .3s;
+}
+.sync-pill.pending  { background: rgba(255,176,32,.08); border-color: rgba(255,176,32,.25); color: var(--amber); }
+.sync-pill.updating { background: rgba(61,142,255,.1);  border-color: var(--blue);  color: var(--blue); animation: pdot-pulse 1s infinite; }
+.sync-pill.updated  { background: rgba(0,232,122,.1);   border-color: var(--green); color: var(--green); animation: none; opacity: 1; }
+.sync-pill.skipped  { background: var(--s0); border-color: var(--border); color: var(--dim); }
+.sync-pill.error    { background: rgba(255,77,77,.08); border-color: rgba(255,77,77,.3); color: var(--red); }
+
+/* ── DIFF CELL ── */
+.diff-cell { display: flex; flex-direction: column; gap: 3px; }
+.diff-old  { color: var(--muted); text-decoration: line-through; font-size: 10px; }
+.diff-new  { color: var(--green); font-weight: 700; }
+.diff-same { color: var(--dim); }
+.stock-badge {
+  display: inline-block; font-size: 9px; padding: 1px 6px; border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace; font-weight: 600;
+}
+.stock-badge.in  { background: rgba(0,232,122,.1);  border: 1px solid rgba(0,232,122,.25); color: var(--green); }
+.stock-badge.out { background: rgba(255,77,77,.08); border: 1px solid rgba(255,77,77,.2);  color: var(--red); }
+
+.match-table-wrap {
+  background: var(--s0); border: 1px solid var(--border); border-radius: 10px;
+  overflow: auto; max-height: 340px;
+  scrollbar-width: thin; scrollbar-color: var(--border2) transparent;
+}
+.match-table-wrap::-webkit-scrollbar { width: 4px; height: 4px; }
+.match-table-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+table {
+  width: 100%; border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+}
+thead th {
+  background: var(--s2); color: var(--muted); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; font-size: 10px;
+  padding: 9px 12px; text-align: left; position: sticky; top: 0; z-index: 2;
+  border-bottom: 1px solid var(--border2);
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:hover { background: var(--s2); }
+tbody tr:last-child { border-bottom: none; }
+tbody td { padding: 8px 12px; color: var(--text); vertical-align: middle; }
+
+.sku-raw  { color: var(--muted); }
+.sku-norm { color: var(--blue); font-weight: 600; }
+.prefix-badge {
+  display: inline-block; font-size: 9px; padding: 1px 6px;
+  border-radius: 10px; background: rgba(255,176,32,.1);
+  border: 1px solid rgba(255,176,32,.3); color: var(--amber);
+  margin-left: 5px; vertical-align: middle;
+}
+.match-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 20px; border-radius: 10px;
+  font-size: 11px; font-weight: 700;
+  background: rgba(0,232,122,.1); border: 1px solid rgba(0,232,122,.25); color: var(--green);
+}
+.match-count.zero {
+  background: rgba(255,77,77,.08); border-color: rgba(255,77,77,.2); color: var(--red);
+}
+.match-count.multi {
+  background: rgba(61,142,255,.1); border-color: rgba(61,142,255,.25); color: var(--blue);
+}
+.expand-btn {
+  background: none; border: 1px solid var(--border2); border-radius: 5px;
+  color: var(--muted); font-size: 10px; cursor: pointer; padding: 2px 7px;
+  font-family: 'JetBrains Mono', monospace; transition: all .15s;
+}
+.expand-btn:hover { background: var(--s2); color: var(--text); }
+.match-detail-row td {
+  background: var(--s0); padding: 6px 12px 10px 28px !important;
+}
+.match-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.match-chip {
+  font-size: 10px; padding: 3px 9px; border-radius: 8px;
+  background: rgba(61,142,255,.08); border: 1px solid rgba(61,142,255,.18);
+  color: var(--blue);
+}
+.match-chip .price { color: var(--green); margin-left: 6px; }
+.match-chip .cat   { color: var(--muted); margin-left: 4px; font-size: 9px; }
+
+.placeholder-msg {
+  text-align: center; padding: 40px 20px;
+  color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 12px;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">N</div>
+  <div class="header-text">
+    <h1>Neotech Dashboard</h1>
+    <p>scraper + woocommerce fetcher</p>
+  </div>
+  <div class="header-badges">
+    <span class="hbadge live" id="conn-badge">● LIVE</span>
+    <span class="hbadge" id="time-badge">--:--:--</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══ COMBINED FETCH PANEL ═══ -->
+  <div class="panel wide" id="fetch-panel">
+    <div class="ph">
+      <div class="ph-icon scraper">⚡</div>
+      <div>
+        <div class="ph-title">Fetch All</div>
+        <div class="ph-sub">Neotech scraper → WooCommerce fetcher</div>
+      </div>
+      <div class="ph-badge" id="fetch-badge">IDLE</div>
+    </div>
+    <div class="pb">
+
+      <!-- Two-step progress -->
+      <div class="fetch-steps">
+
+        <!-- Step 1: Scraper -->
+        <div class="fetch-step" id="step-scraper">
+          <div class="step-header">
+            <span class="step-num">1</span>
+            <span class="step-icon">🕷</span>
+            <div>
+              <div class="step-title">Neotech Scraper</div>
+              <div class="step-sub" id="scraper-prog-label">მზად</div>
+            </div>
+            <div class="ph-badge" id="scraper-badge" style="margin-left:auto">IDLE</div>
+          </div>
+          <div class="prog-wrap" style="margin-top:10px"><div class="prog-bar blue" id="scraper-bar"></div></div>
+
+          <div class="stats cols3" style="margin-top:12px">
+            <div class="stat">
+              <div class="stat-label">კატეგორია</div>
+              <div class="stat-val blue" id="s-cat-idx">0 / 8</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">გვერდი</div>
+              <div class="stat-val purple" id="s-page">—</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">პროდუქტი</div>
+              <div class="stat-val green" id="s-products">0</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="stat-label" style="margin-bottom:8px;font-size:10px;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;">კატეგორიები</div>
+            <div class="cat-track" id="cat-pills"></div>
+          </div>
+
+          <div class="log-box" id="scraper-log" style="margin-top:12px;height:130px"></div>
+        </div>
+
+        <div class="step-divider">
+          <div class="step-divider-line"></div>
+          <div class="step-divider-arrow" id="step-arrow">↓</div>
+          <div class="step-divider-line"></div>
+        </div>
+
+        <!-- Step 2: WC Fetcher -->
+        <div class="fetch-step" id="step-wc">
+          <div class="step-header">
+            <span class="step-num">2</span>
+            <span class="step-icon">🛒</span>
+            <div>
+              <div class="step-title">WooCommerce Fetcher</div>
+              <div class="step-sub" id="wc-prog-label">მზად</div>
+            </div>
+            <div class="ph-badge" id="wc-badge" style="margin-left:auto">IDLE</div>
+          </div>
+          <div class="prog-wrap" style="margin-top:10px"><div class="prog-bar blue" id="wc-bar"></div></div>
+
+          <div class="stats cols3" style="margin-top:12px">
+            <div class="stat">
+              <div class="stat-label">სკანირდა</div>
+              <div class="stat-val blue" id="wc-scanned">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Neotech</div>
+              <div class="stat-val green" id="wc-found">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">გვერდი</div>
+              <div class="stat-val purple" id="wc-page">0 / ?</div>
+            </div>
+          </div>
+
+          <div class="stats cols2" style="display:none;margin-top:12px" id="wc-env-warn">
+            <div class="stat" style="grid-column:1/-1;border-color:rgba(255,77,77,.3)">
+              <div class="stat-label" style="color:var(--red)">⚠ კონფიგურაცია</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);margin-top:4px" id="wc-err-msg"></div>
+            </div>
+          </div>
+
+          <div class="log-box" id="wc-log" style="margin-top:12px;height:130px"></div>
+        </div>
+      </div>
+
+      <!-- Single action button row -->
+      <div class="btn-row" style="margin-top:4px">
+        <button class="btn primary" id="fetch-all-btn" onclick="startFetchAll()">
+          <span class="btn-icon">▶</span> ჩატვირთვის დაწყება
+        </button>
+        <button class="btn success" id="scraper-dl-btn" onclick="downloadResults()" style="display:none">
+          <span class="btn-icon">↓</span> JSON გადმოწერა
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ MATCHER PANEL ═══ -->
+  <div class="panel wide" id="match-panel">
+    <div class="ph">
+      <div class="ph-icon" style="background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.2)">🔗</div>
+      <div>
+        <div class="ph-title">SKU Matcher</div>
+        <div class="ph-sub">WC SKU → Neotech code შედარება</div>
+      </div>
+      <div class="ph-badge" id="match-badge">IDLE</div>
+    </div>
+    <div class="pb">
+
+      <div class="match-summary" id="match-summary" style="display:none">
+        <div class="stat">
+          <div class="stat-label">WC სულ</div>
+          <div class="stat-val blue" id="m-total">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">მოიძებნა</div>
+          <div class="stat-val green" id="m-matched">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">არ მოიძებნა</div>
+          <div class="stat-val amber" id="m-unmatched">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Neotech hits</div>
+          <div class="stat-val purple" id="m-hits">0</div>
+        </div>
+        <div class="stat" id="m-price-stat">
+          <div class="stat-label">ფასი იცვლება</div>
+          <div class="stat-val amber" id="m-price-changes">0</div>
+          <div class="stat-sub" id="m-price-sub">—</div>
+        </div>
+        <div class="stat" id="m-stock-stat">
+          <div class="stat-label">სტოკი იცვლება</div>
+          <div class="stat-val amber" id="m-stock-changes">0</div>
+          <div class="stat-sub" id="m-stock-sub">—</div>
+        </div>
+      </div>
+
+      <div class="match-table-wrap" id="match-table-wrap">
+        <div class="placeholder-msg" id="match-placeholder">
+          ორივე პანელში მონაცემები საჭიროა — გაუშვი სკრეიპერი და WC Fetcher, შემდეგ დააჭირე "Match-ის გაშვება"
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="match-run-btn" onclick="runMatch()" disabled>
+          <span class="btn-icon">🔗</span> Match-ის გაშვება
+        </button>
+        <button class="btn" id="sync-run-btn" onclick="runSync()" disabled style="display:none">
+          <span class="btn-icon">⬆</span> განახლების გამოყენება
+          <span id="sync-count-badge" style="margin-left:4px;background:rgba(255,176,32,.15);border:1px solid rgba(255,176,32,.3);color:var(--amber);padding:1px 7px;border-radius:10px;font-size:10px;font-family:'JetBrains Mono',monospace;"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── Category pills init ──────────────────────────────────────────────────────
+const CATS = [
+  'AJAX','ვიდეო სამეთვალყურეო','მონაცემთა შემნახველი','სახანძრო სისტემები',
+  'დაცვითი სიგნალიზაცია','დაშვების სისტემები','ქსელური მოწყობილობები','კაბელები'
+];
+const pillsEl = document.getElementById('cat-pills');
+CATS.forEach((c, i) => {
+  const p = document.createElement('div');
+  p.className = 'cat-pill'; p.textContent = c; p.id = `pill-${i}`;
+  pillsEl.appendChild(p);
+});
+
+// ── Clock ────────────────────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('time-badge').textContent =
+    new Date().toLocaleTimeString('ka', { hour12: false });
+}, 1000);
+
+// ── Log helper ───────────────────────────────────────────────────────────────
+function addLog(elId, msg, level) {
+  const el = document.getElementById(elId);
+  const d  = document.createElement('div');
+  d.className = 'll ' + (level === 'success' ? 'success' : level === 'warn' ? 'warn' : level === 'error' ? 'error' : '');
+  const t = new Date().toLocaleTimeString('ka', { hour12: false });
+  d.textContent = t + '  ' + msg;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── Scraper UI ───────────────────────────────────────────────────────────────
+let scraperCatsDone = new Set();
+
+function applyScraperState(s) {
+  const panel = document.getElementById('step-scraper');
+  const badge = document.getElementById('scraper-badge');
+  const bar   = document.getElementById('scraper-bar');
+  const label = document.getElementById('scraper-prog-label');
+  const btn   = document.getElementById('fetch-all-btn');
+  const dlBtn = document.getElementById('scraper-dl-btn');
+
+  document.getElementById('s-products').textContent = s.productsFound || 0;
+  document.getElementById('s-cat-idx').textContent  = `${s.categoryIndex || 0} / ${s.totalCategories || 8}`;
+  document.getElementById('s-page').textContent     = s.totalPages > 0 ? `${s.currentPage || 0} / ${s.totalPages}` : '—';
+
+  // Category pills
+  CATS.forEach((c, i) => {
+    const pill = document.getElementById(`pill-${i}`);
+    if (!pill) return;
+    const ci = (s.categoryIndex || 1) - 1;
+    if (scraperCatsDone.has(i)) { pill.className = 'cat-pill done'; }
+    else if (s.status === 'running' && i === ci) { pill.className = 'cat-pill active'; }
+    else { pill.className = 'cat-pill'; }
+  });
+
+  if (s.status === 'running') {
+    panel.className = 'fetch-step running';
+    badge.className = 'ph-badge running'; badge.textContent = 'RUNNING';
+    bar.className = 'prog-bar blue';
+    const pct = Math.round(((s.categoryIndex - 1) / 8) * 100);
+    bar.style.width = pct + '%';
+    label.textContent = pct + '% — ' + (s.currentCategory || '');
+    btn.disabled = true; dlBtn.style.display = 'none';
+    document.getElementById('fetch-badge').className = 'ph-badge running';
+    document.getElementById('fetch-badge').textContent = 'RUNNING';
+  } else if (s.status === 'done') {
+    panel.className = 'fetch-step done';
+    badge.className = 'ph-badge done'; badge.textContent = s.productsFound + ' PRODUCTS';
+    bar.className = 'prog-bar green'; bar.style.width = '100%';
+    label.textContent = '100% — დასრულდა';
+    btn.disabled = false; btn.innerHTML = '<span class="btn-icon">↺</span> თავიდან';
+    dlBtn.style.display = 'inline-flex';
+    CATS.forEach((_, i) => { const p = document.getElementById(`pill-${i}`); if (p) p.className = 'cat-pill done'; });
+    scraperReady = true; checkMatchReady();
+    // Drive outer panel
+    document.getElementById('fetch-badge').className = 'ph-badge done';
+    document.getElementById('fetch-badge').textContent = 'SCRAPER DONE';
+  } else if (s.status === 'error') {
+    panel.className = 'fetch-step error';
+    badge.className = 'ph-badge error'; badge.textContent = 'ERROR';
+    bar.className = 'prog-bar red'; bar.style.width = '100%';
+    label.textContent = s.error || 'შეცდომა';
+    btn.disabled = false;
+    scraperReady = false; checkMatchReady();
+    document.getElementById('fetch-badge').className = 'ph-badge error';
+    document.getElementById('fetch-badge').textContent = 'ERROR';
+  } else {
+    panel.className = 'fetch-step';
+    badge.className = 'ph-badge'; badge.textContent = 'IDLE';
+    bar.style.width = '0%'; label.textContent = 'მზად';
+    btn.disabled = false; dlBtn.style.display = 'none';
+  }
+}
+
+async function startFetchAll() {
+  const btn = document.getElementById('fetch-all-btn');
+  btn.disabled = true;
+
+  // Reset scraper step
+  scraperCatsDone = new Set();
+  document.getElementById('scraper-log').innerHTML = '';
+  document.getElementById('scraper-dl-btn').style.display = 'none';
+  CATS.forEach((_, i) => { const p = document.getElementById(`pill-${i}`); if (p) p.className = 'cat-pill'; });
+
+  // Reset WC step
+  wcTotalPagesKnown = 0;
+  document.getElementById('wc-log').innerHTML = '';
+
+  // Reset arrow + dim WC step until its turn
+  const arrow = document.getElementById('step-arrow');
+  arrow.className = 'step-divider-arrow';
+  document.getElementById('step-wc').className = 'fetch-step waiting';
+
+  // Step 1: start scraper, wait for SSE done/error
+  fetch('/scraper/start', { method: 'POST' });
+  await waitForScraperDone();
+
+  // Animate arrow
+  arrow.className = 'step-divider-arrow active';
+  await new Promise(r => setTimeout(r, 350));
+  arrow.className = 'step-divider-arrow done';
+
+  // Step 2: start WC fetcher
+  document.getElementById('step-wc').className = 'fetch-step';
+  fetch('/wc/start', { method: 'POST' });
+}
+
+function waitForScraperDone() {
+  return new Promise(resolve => {
+    function check(e) {
+      const d = JSON.parse(e.data);
+      if (d.channel === 'scraper_state') {
+        const st = d.state.status;
+        if (st === 'done' || st === 'error') {
+          es.removeEventListener('message', check);
+          resolve();
+        }
+      }
+    }
+    es.addEventListener('message', check);
+  });
+}
+
+function downloadResults() {
+  window.location.href = '/scraper/download';
+}
+
+// ── WC UI ─────────────────────────────────────────────────────────────────────
+let wcTotalPagesKnown = 0;
+
+function applyWcState(s) {
+  const panel = document.getElementById('step-wc');
+  const badge = document.getElementById('wc-badge');
+  const bar   = document.getElementById('wc-bar');
+  const label = document.getElementById('wc-prog-label');
+  const btn   = document.getElementById('fetch-all-btn');
+  const warn  = document.getElementById('wc-env-warn');
+  const errMsg= document.getElementById('wc-err-msg');
+
+  if (s.wcTotalPages) wcTotalPagesKnown = Math.max(wcTotalPagesKnown, s.wcTotalPages);
+
+  document.getElementById('wc-scanned').textContent = s.wcScanned || 0;
+  document.getElementById('wc-found').textContent   = s.wcTotal || 0;
+  document.getElementById('wc-page').textContent    = `${s.wcPage || 0} / ${wcTotalPagesKnown || '?'}`;
+
+  if (s.status === 'fetching') {
+    panel.className = 'fetch-step running';
+    badge.className = 'ph-badge running'; badge.textContent = 'FETCHING';
+    bar.className = 'prog-bar blue';
+    const pct = wcTotalPagesKnown > 0 ? Math.round(((s.wcPage || 0) / wcTotalPagesKnown) * 100) : 0;
+    bar.style.width = pct + '%'; label.textContent = pct + '%';
+    btn.disabled = true; warn.style.display = 'none';
+    document.getElementById('fetch-badge').className = 'ph-badge running';
+    document.getElementById('fetch-badge').textContent = 'FETCHING WC';
+  } else if (s.status === 'done') {
+    panel.className = 'fetch-step done';
+    badge.className = 'ph-badge done'; badge.textContent = s.wcTotal + ' FOUND';
+    bar.className = 'prog-bar green'; bar.style.width = '100%';
+    label.textContent = '100% — დასრულდა';
+    btn.disabled = false; warn.style.display = 'none';
+    btn.innerHTML = '<span class="btn-icon">↺</span> თავიდან';
+    wcReady = true; checkMatchReady();
+    document.getElementById('fetch-badge').className = 'ph-badge done';
+    document.getElementById('fetch-badge').textContent = 'ALL DONE';
+  } else if (s.status === 'error') {
+    panel.className = 'fetch-step error';
+    badge.className = 'ph-badge error'; badge.textContent = 'ERROR';
+    bar.className = 'prog-bar red'; bar.style.width = '100%';
+    label.textContent = s.error || 'შეცდომა';
+    btn.disabled = false;
+    warn.style.display = 'grid';
+    errMsg.textContent = s.error || '';
+    wcReady = false; checkMatchReady();
+  } else {
+    panel.className = 'fetch-step';
+    badge.className = 'ph-badge'; badge.textContent = 'IDLE';
+    bar.style.width = '0%'; label.textContent = 'მზად';
+    btn.disabled = false; warn.style.display = 'none';
+  }
+}
+
+
+
+// ── Match readiness check ────────────────────────────────────────────────────
+let scraperReady = false;
+let wcReady      = false;
+
+function checkMatchReady() {
+  const btn = document.getElementById('match-run-btn');
+  if (scraperReady && wcReady) {
+    btn.disabled = false;
+    btn.className = 'btn primary';
+  } else {
+    btn.disabled = true;
+    btn.className = 'btn';
+  }
+}
+
+// ── Run match ────────────────────────────────────────────────────────────────
+async function runMatch() {
+  const badge = document.getElementById('match-badge');
+  const btn   = document.getElementById('match-run-btn');
+  badge.className = 'ph-badge running'; badge.textContent = 'MATCHING...';
+  btn.disabled = true;
+  document.getElementById('match-panel').className = 'panel wide running';
+  document.getElementById('match-summary').style.display = 'none';
+  document.getElementById('match-table-wrap').innerHTML =
+    '<div class="placeholder-msg">SKU-ები მოწმდება...</div>';
+
+  try {
+    const res  = await fetch('/match');
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.reason || res.statusText);
+    }
+    const data = await res.json();
+    renderMatch(data);
+  } catch (e) {
+    badge.className = 'ph-badge error'; badge.textContent = 'ERROR';
+    document.getElementById('match-panel').className = 'panel wide error';
+    document.getElementById('match-table-wrap').innerHTML =
+      `<div class="placeholder-msg" style="color:var(--red)">⚠ ${e.message}</div>`;
+    btn.disabled = false;
+  }
+}
+
+// Global store for sync rows
+let _syncRows = [];
+
+function renderMatch(data) {
+  const { summary, rows } = data;
+  _syncRows = rows;
+
+  // Summary stats
+  document.getElementById('m-total').textContent      = summary.wc_total;
+  document.getElementById('m-matched').textContent    = summary.matched;
+  document.getElementById('m-unmatched').textContent  = summary.unmatched;
+  document.getElementById('m-hits').textContent       = summary.total_neotech_hits;
+
+  const pc = summary.price_updates || 0;
+  const sc = summary.stock_updates || 0;
+  document.getElementById('m-price-changes').textContent = pc;
+  document.getElementById('m-stock-changes').textContent = sc;
+  document.getElementById('m-price-sub').textContent = pc > 0 ? 'განახლება საჭიროა' : 'ყველა სინქრონიზებულია';
+  document.getElementById('m-stock-sub').textContent = sc > 0 ? 'განახლება საჭიროა' : 'ყველა სინქრონიზებულია';
+  if (pc > 0) document.getElementById('m-price-stat').style.borderColor = 'rgba(255,176,32,.35)';
+  if (sc > 0) document.getElementById('m-stock-stat').style.borderColor = 'rgba(255,176,32,.35)';
+  document.getElementById('match-summary').style.display = 'grid';
+
+  // Badge
+  const badge = document.getElementById('match-badge');
+  badge.className = 'ph-badge done';
+  badge.textContent = `${summary.matched} / ${summary.wc_total} MATCHED`;
+  document.getElementById('match-panel').className = 'panel wide done';
+  document.getElementById('match-run-btn').disabled = false;
+
+  // Show sync button if there are updates
+  const totalUpdates = pc + sc;
+  const syncBtn = document.getElementById('sync-run-btn');
+  if (totalUpdates > 0) {
+    syncBtn.style.display = 'inline-flex';
+    syncBtn.disabled = false;
+    syncBtn.className = 'btn primary';
+    document.getElementById('sync-count-badge').textContent = totalUpdates + ' update';
+  } else {
+    syncBtn.style.display = 'none';
+  }
+
+  // Table
+  const wrap = document.getElementById('match-table-wrap');
+  if (!rows.length) {
+    wrap.innerHTML = '<div class="placeholder-msg">პროდუქტები ვერ მოიძებნა</div>';
+    return;
+  }
+
+  const table = document.createElement('table');
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>WC სახელი</th>
+        <th>SKU</th>
+        <th>ფასი</th>
+        <th>სტოკი</th>
+        <th>სტატუსი</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="match-tbody"></tbody>
+  `;
+  wrap.innerHTML = '';
+  wrap.appendChild(table);
+
+  const tbody = document.getElementById('match-tbody');
+
+  rows.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    tr.id = `row-${idx}`;
+
+    // Price cell
+    let priceCell;
+    if (row.match_count === 0) {
+      priceCell = `<span class="diff-same">—</span>`;
+    } else if (row.price_changed) {
+      const oldP = row.wc_price != null ? `₾${row.wc_price}` : '—';
+      const newP = row.neo_price != null ? `₾${row.neo_price}` : '—';
+      priceCell = `<div class="diff-cell"><span class="diff-old">${esc(oldP)}</span><span class="diff-new">${esc(newP)}</span></div>`;
+    } else {
+      const p = row.wc_price != null ? `₾${row.wc_price}` : '—';
+      priceCell = `<span class="diff-same">${esc(p)}</span>`;
+    }
+
+    // Stock cell
+    let stockCell;
+    if (row.match_count === 0) {
+      stockCell = `<span class="diff-same">—</span>`;
+    } else if (row.stock_changed) {
+      const oldS = row.wc_in_stock  ? '<span class="stock-badge in">instock</span>'  : '<span class="stock-badge out">outofstock</span>';
+      const newS = row.neo_in_stock ? '<span class="stock-badge in">instock</span>'  : '<span class="stock-badge out">outofstock</span>';
+      stockCell = `<div class="diff-cell">${oldS} → ${newS}</div>`;
+    } else {
+      const s = row.wc_in_stock ? '<span class="stock-badge in">instock</span>' : '<span class="stock-badge out">outofstock</span>';
+      stockCell = row.match_count > 0 ? s : `<span class="diff-same">—</span>`;
+    }
+
+    // Sync status pill
+    let syncPill = '';
+    if (row.match_count > 0 && row.needs_update) {
+      syncPill = `<span class="sync-pill pending" id="sync-pill-${idx}">⏳ pending</span>`;
+    } else if (row.match_count > 0) {
+      syncPill = `<span class="sync-pill skipped" id="sync-pill-${idx}">✓ ok</span>`;
+    }
+
+    tr.innerHTML = `
+      <td style="color:var(--dim);width:36px">${idx + 1}</td>
+      <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(row.wc_name)}">${esc(row.wc_name || '—')}</td>
+      <td class="sku-norm">${esc(row.norm_sku || '—')}${row.had_prefix ? '<span class="prefix-badge">NEO-</span>' : ''}</td>
+      <td>${priceCell}</td>
+      <td>${stockCell}</td>
+      <td id="sync-status-${idx}">${syncPill}</td>
+      <td>${row.match_count > 0 ? `<button class="expand-btn" onclick="toggleDetail(this, ${idx})">▼</button>` : ''}</td>
+    `;
+    tbody.appendChild(tr);
+
+    // Detail row (hidden by default)
+    if (row.match_count > 0) {
+      const dtr = document.createElement('tr');
+      dtr.className = 'match-detail-row';
+      dtr.id = `detail-${idx}`;
+      dtr.style.display = 'none';
+      const chips = row.matches.map(m => `
+        <div class="match-chip">
+          ${esc(m.name || m.code || '?')}
+          ${m.price != null ? `<span class="price">₾${m.price}</span>` : ''}
+          <span class="cat">${esc(m.category || '')}</span>
+        </div>
+      `).join('');
+      dtr.innerHTML = `<td colspan="7"><div class="match-chips">${chips}</div></td>`;
+      tbody.appendChild(dtr);
+    }
+  });
+}
+
+// ── Lookup: wc_id → row index so SSE results can find the pill ──────────────
+let _wcIdToIdx = {};
+
+// ── Run sync — calls /sync, progress arrives via SSE sync_state ──────────────
+async function runSync() {
+  const btn = document.getElementById('sync-run-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-icon">⬆</span> დაკავშირება...';
+
+  // Build wc_id → table row index map
+  _wcIdToIdx = {};
+  _syncRows.forEach((row, idx) => { if (row.wc_id) _wcIdToIdx[row.wc_id] = idx; });
+
+  try {
+    const res = await fetch('/sync', { method: 'POST' });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.reason || res.statusText);
+    }
+    const data = await res.json();
+    btn.innerHTML = `<span class="btn-icon">⬆</span> 0 / ${data.total}`;
+
+    // Only mark pills queued for products the server will actually process
+    const queuedSet = new Set(data.queued_ids || []);
+    _syncRows.forEach((row, idx) => {
+      const pill = document.getElementById(`sync-pill-${idx}`);
+      if (!pill) return;
+      if (queuedSet.has(row.wc_id)) {
+        pill.className = 'sync-pill updating'; pill.textContent = '\u2191 queued';
+      } else if (row.match_count > 0 && row.needs_update) {
+        pill.className = 'sync-pill skipped'; pill.textContent = '\u2713 ok';
+      }
+    });
+  } catch (e) {
+    btn.innerHTML = `<span class="btn-icon">⚠</span> ${e.message}`;
+    btn.disabled = false;
+    btn.className = 'btn';
+  }
+  // Progress + completion handled by SSE sync_state events
+}
+
+function applySyncState(s) {
+  const btn = document.getElementById('sync-run-btn');
+
+  // Update each result pill as results stream in
+  (s.results || []).forEach(r => {
+    const idx  = _wcIdToIdx[r.wc_id];
+    if (idx === undefined) return;
+    const pill = document.getElementById(`sync-pill-${idx}`);
+    if (!pill) return;
+    if (r.ok) {
+      pill.className   = 'sync-pill updated';
+      pill.textContent = '✓ updated';
+      const priceCell = document.querySelector(`#row-${idx} td:nth-child(4)`);
+      if (priceCell) priceCell.querySelectorAll('.diff-old').forEach(el => el.style.display = 'none');
+    } else {
+      pill.className   = 'sync-pill error';
+      pill.textContent = '✗ failed';
+      pill.title       = r.error || '';
+    }
+  });
+
+  if (s.status === 'running') {
+    btn.innerHTML = `<span class="btn-icon">⬆</span> ${s.done} / ${s.total}`;
+    return;
+  }
+  if (s.status === 'done') {
+    btn.innerHTML = `<span class="btn-icon">✓</span> ${s.done} განახლდა`;
+    btn.className = 'btn success';
+    btn.disabled  = true;
+  } else if (s.status === 'done_with_errors') {
+    btn.innerHTML = `<span class="btn-icon">⚠</span> ${s.done} განახლდა, ${s.failed} შეცდომა`;
+    btn.className = 'btn';
+    btn.disabled  = false;
+  }
+
+  document.getElementById('match-badge').textContent =
+    `${document.getElementById('m-matched').textContent} MATCHED · ${s.done} SYNCED`;
+}
+
+function toggleDetail(btn, idx) {
+  const dtr = document.getElementById(`detail-${idx}`);
+  if (!dtr) return;
+  const open = dtr.style.display !== 'none';
+  dtr.style.display = open ? 'none' : 'table-row';
+  btn.textContent = open ? '▼ დეტალი' : '▲ დამალვა';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── SSE ───────────────────────────────────────────────────────────────────────
+let lastScraperCatIdx = 0;
+
+const es = new EventSource('/events');
+es.onopen = () => { document.getElementById('conn-badge').textContent = '● LIVE'; };
+es.onerror = () => { document.getElementById('conn-badge').textContent = '● OFFLINE'; };
+
+es.onmessage = e => {
+  const d = JSON.parse(e.data);
+
+  if (d.channel === 'init') {
+    applyScraperState(d.scraper);
+    applyWcState(d.wc);
+    d.scraper.log.forEach(l => addLog('scraper-log', l.msg, l.level));
+    d.wc.log.forEach(l => addLog('wc-log', l.msg, l.level));
+    return;
+  }
+  if (d.channel === 'scraper_state') {
+    const s = d.state;
+    // Track completed categories
+    if (s.categoryIndex > lastScraperCatIdx && lastScraperCatIdx > 0) {
+      scraperCatsDone.add(lastScraperCatIdx - 1);
+    }
+    lastScraperCatIdx = s.categoryIndex || 0;
+    applyScraperState(s);
+    return;
+  }
+  if (d.channel === 'scraper_log') {
+    addLog('scraper-log', d.msg, d.level);
+    return;
+  }
+  if (d.channel === 'wc_state') {
+    applyWcState(d.state);
+    return;
+  }
+  if (d.channel === 'wc_log') {
+    addLog('wc-log', d.msg, d.level);
+    return;
+  }
+  if (d.channel === 'sync_state') {
+    applySyncState(d.state);
+    return;
+  }
+};
+</script>
+</body>
+</html>
